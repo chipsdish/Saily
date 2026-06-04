@@ -1,29 +1,25 @@
-# ILCA First Person Simulator
+# Saily / ILCA 第一人称帆船模拟器
 
-Godot 4 prototype for a non-arcade ILCA dinghy simulator. The boat is a `RigidBody3D`; player input changes trim, rudder, and crew position, while motion comes from applied aerodynamic and hydrodynamic forces.
+## Godot 版本和运行方式
 
-## Run
+- Godot 版本：Godot 4.6.3 stable
+- 打开 Godot，导入本项目文件夹。
+- 运行主场景：`scenes/main.tscn`
 
-Open this folder in Godot 4 and run `scenes/main.tscn`.
+## 控制说明
 
-## Controls
-
-- `A/D`: pull/push tiller, holds its angle until changed
-- `W/S`: mainsheet in/out
-- `Q/E`: move between center seat and hiking position
-- `F`: cross to the opposite gunwale
-- `Z/X`: outhaul ease/tighten
-- `C/V`: cunningham ease/tighten
-- `B/N`: vang ease/tighten
-- `R`: place the boat on a beam reach
-- `Esc`: release mouse
-- `Tab`: capture mouse
-
-## Main Scripts
-
-- `scripts/environment/WindSystem.gd`: true wind, gusts, shifts, vertical gradient
-- `scripts/boat/SailRig.gd`: apparent wind, sail angle of attack, lift/drag, trim effects
-- `scripts/boat/HydroHull.gd`: buoyancy, hull drag, roll/pitch/yaw damping
-- `scripts/boat/Foil.gd`: reusable daggerboard/rudder lift and drag
-- `scripts/boat/ILCABoat.gd`: force aggregation and rigid body application
-- `scripts/ui/DebugHUD.gd`: live tuning readout
+- `A / D`：舵柄控制
+  - 坐在左舷时：`D` 推舵，`A` 拉舵
+  - 坐在右舷时：`A` 推舵，`D` 拉舵
+- `W / S`：主缭收紧 / 放出
+- `Q / E`：压舷位置和中间位置之间移动
+  - 坐在左舷时：`Q` 往外压舷，`E` 往里收
+  - 坐在右舷时：`E` 往外压舷，`Q` 往里收
+- `Shift + Q / E`：前后移动身体位置
+- `F`：换到另一侧船舷
+- `Z / X`：后帆脚放松 / 收紧
+- `C / V`：前帆边放松 / 收紧
+- `B / N`：斜拉器放松 / 收紧
+- `R`：重置到横风航行状态
+- `Tab`：捕获鼠标
+- `Esc`：释放鼠标
