@@ -1,0 +1,66 @@
+class_name ILCADimensions
+extends RefCounted
+
+const HULL_LENGTH_M: float = 4.23
+const HULL_BEAM_M: float = 1.37
+const HULL_HALF_BEAM_M: float = HULL_BEAM_M * 0.5
+const HULL_BOW_Z_M: float = -HULL_LENGTH_M * 0.5
+const HULL_STERN_Z_M: float = HULL_LENGTH_M * 0.5
+const HULL_CENTER_Z_M: float = 0.0
+const TRANSOM_WIDTH_M: float = 1.02
+
+const MAST_FROM_BOW_M: float = HULL_LENGTH_M * 0.36
+const MAST_Z_M: float = HULL_BOW_Z_M + MAST_FROM_BOW_M
+const SAIL_FORCE_Z_M: float = MAST_Z_M + 0.9
+const SAIL_LUFF_LENGTH_M: float = 5.15
+
+const BOOM_LOCAL_Y_M: float = 0.32
+const BOOM_LENGTH_M: float = 2.74
+const BOOM_RADIUS_M: float = 0.03
+const SAIL_LOCAL_Y_M: float = 0.32
+const MAST_BOTTOM_LOCAL_Y_M: float = -0.38
+const MAST_TOP_LOCAL_Y_M: float = SAIL_LOCAL_Y_M + SAIL_LUFF_LENGTH_M
+const MAST_HEIGHT_M: float = MAST_TOP_LOCAL_Y_M - MAST_BOTTOM_LOCAL_Y_M
+const MAST_CENTER_LOCAL_Y_M: float = (MAST_TOP_LOCAL_Y_M + MAST_BOTTOM_LOCAL_Y_M) * 0.5
+
+const DAGGERBOARD_Z_M: float = 0.0
+const DAGGERBOARD_VISIBLE_HEIGHT_M: float = 0.92
+const DAGGERBOARD_CHORD_M: float = 0.341
+const DAGGERBOARD_THICKNESS_M: float = 0.04
+
+const RUDDER_Z_M: float = HULL_STERN_Z_M + 0.22
+const RUDDER_ROOT_Y_M: float = -0.46
+const RUDDER_BLADE_HEIGHT_M: float = 0.927
+const RUDDER_BLADE_CHORD_M: float = 0.26
+const RUDDER_BLADE_THICKNESS_M: float = 0.02
+const RUDDER_HUD_PROJECTION_M: float = 0.58
+
+const MAIN_TILLER_LENGTH_M: float = 1.10
+const MAIN_TILLER_WIDTH_M: float = 0.035
+const MAIN_TILLER_LOCAL_Y_M: float = -0.005
+const TILLER_EXTENSION_LENGTH_M: float = 1.12
+const TILLER_EXTENSION_RADIUS_M: float = 0.012
+const TILLER_EXTENSION_END_CAP_LENGTH_M: float = 0.01
+const TILLER_EXTENSION_MAIN_OVERLAP_M: float = 0.035
+const TILLER_EXTENSION_STACK_Y_OFFSET_M: float = 0.032
+const TILLER_EXTENSION_ATTACH_Z_M: float = -1.085
+const TILLER_JOINT_PAD_LENGTH_M: float = 0.045
+const TILLER_JOINT_PAD_HEIGHT_M: float = 0.012
+const MAIN_TILLER_AFT_END_Z_M: float = TILLER_EXTENSION_ATTACH_Z_M - TILLER_EXTENSION_MAIN_OVERLAP_M
+const MAIN_TILLER_CENTER_Z_M: float = MAIN_TILLER_AFT_END_Z_M + MAIN_TILLER_LENGTH_M * 0.5
+const TILLER_EXTENSION_HAND_FALLBACK_Y_M: float = 0.45
+const TILLER_EXTENSION_CAMERA_Y_OFFSET_M: float = -0.69
+
+const COCKPIT_FRONT_Z_M: float = HULL_BOW_Z_M + 2.36
+const COCKPIT_AFT_Z_M: float = COCKPIT_FRONT_Z_M + 1.18
+const COCKPIT_CUTOUT_HALF_WIDTH_M: float = 0.29
+const COCKPIT_RIM_HALF_WIDTH_M: float = 0.34
+const COCKPIT_FLOOR_HALF_WIDTH_M: float = 0.22
+
+const PLAYER_SEAT_LOCAL_Y_M: float = 0.48
+const PLAYER_CAMERA_LOCAL_Y_M: float = 0.20
+const CREW_SEAT_Z_M: float = 0.62
+const CREW_FORE_AFT_MIN_M: float = 0.0
+const CREW_FORE_AFT_MAX_M: float = 0.6
+const CREW_FORE_AFT_DEFAULT_M: float = 0.3
+const CREW_FORE_AFT_CENTER_M: float = (CREW_FORE_AFT_MIN_M + CREW_FORE_AFT_MAX_M) * 0.5
