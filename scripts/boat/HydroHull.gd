@@ -73,11 +73,13 @@ func calculate_forces(boat, water: WaterSystem, _delta: float) -> Array[ForceRes
 		var local_angular: Vector3 = boat.global_transform.basis.inverse() * boat.angular_velocity
 		var roll_angle: float = boat.get_heel_angle_rad()
 		var pitch_angle: float = boat.get_pitch_angle_rad()
-		var torque: Vector3 = -boat.global_transform.basis.z * roll_angle * roll_righting_stiffness * immersion
-		torque -= boat.global_transform.basis.x * pitch_angle * pitch_righting_stiffness * immersion
-		torque -= boat.global_transform.basis.z * local_angular.z * roll_damping * immersion
-		torque -= boat.global_transform.basis.x * local_angular.x * pitch_damping * immersion
-		torque -= boat.global_transform.basis.y * local_angular.y * yaw_damping * immersion
+		var righting_torque: Vector3 = -boat.global_transform.basis.z * roll_angle * roll_righting_stiffness * immersion
+		righting_torque -= boat.global_transform.basis.x * pitch_angle * pitch_righting_stiffness * immersion
+		righting_torque -= boat.global_transform.basis.z * local_angular.z * roll_damping * immersion
+		righting_torque -= boat.global_transform.basis.x * local_angular.x * pitch_damping * immersion
+		righting_torque = _without_world_yaw(righting_torque)
+		var yaw_torque: Vector3 = -Vector3.UP * boat.angular_velocity.y * yaw_damping * immersion
+		var torque: Vector3 = righting_torque + yaw_torque
 
 		results.append(ForceResult.pure_torque(
 			AeroMath.clamp_vector(torque, max_hull_torque),
@@ -94,3 +96,7 @@ func _yaw_neutral_water_drag_point(boat, source_point: Vector3) -> Vector3:
 	var center_of_mass_global: Vector3 = boat.global_position + boat.global_transform.basis * boat.center_of_mass
 	var height_above_center_of_mass: float = local_offset.y - boat.center_of_mass.y
 	return center_of_mass_global + Vector3.UP * height_above_center_of_mass
+
+
+func _without_world_yaw(torque: Vector3) -> Vector3:
+	return torque - Vector3.UP * torque.dot(Vector3.UP)
