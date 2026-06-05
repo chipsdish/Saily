@@ -16,6 +16,7 @@ const FirstPersonCameraScript := preload("res://scripts/player/FirstPersonCamera
 const DebugHUDScript := preload("res://scripts/ui/DebugHUD.gd")
 const WindArrowHUDScript := preload("res://scripts/ui/WindArrowHUD.gd")
 const TopDownBoatHUDScript := preload("res://scripts/ui/TopDownBoatHUD.gd")
+const PauseMenuScript := preload("res://scripts/ui/PauseMenu.gd")
 
 const HULL_BOW_Z: float = ILCADimensionsScript.HULL_BOW_Z_M
 const HULL_STERN_Z: float = ILCADimensionsScript.HULL_STERN_Z_M
@@ -76,6 +77,10 @@ func _ready() -> void:
 	top_down.name = "TopDownBoatHUD"
 	hud.add_child(top_down)
 	top_down.target_boat_path = top_down.get_path_to(boat)
+
+	var pause_menu := PauseMenuScript.new()
+	pause_menu.name = "PauseMenu"
+	add_child(pause_menu)
 
 
 func _create_environment() -> void:
