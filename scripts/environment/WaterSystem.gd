@@ -7,8 +7,11 @@ extends Node3D
 @export var wave_height := 0.05
 @export var wave_length := 18.0
 @export var wave_speed := 1.4
+@export var use_external_ocean_height := true
+@export var ocean_surface_path: NodePath
 
 var time_seconds := 0.0
+var ocean_surface: Node
 
 
 func _physics_process(delta: float) -> void:
@@ -16,6 +19,11 @@ func _physics_process(delta: float) -> void:
 
 
 func get_water_height(position: Vector3) -> float:
+	if use_external_ocean_height:
+		var external_height: Variant = _get_external_ocean_height(position)
+		if external_height != null:
+			return float(external_height)
+
 	if wave_height <= 0.0:
 		return water_level
 	var k := TAU / maxf(wave_length, 0.001)
@@ -26,3 +34,15 @@ func get_water_height(position: Vector3) -> float:
 
 func get_water_velocity(_position: Vector3) -> Vector3:
 	return current_velocity
+
+
+func _get_external_ocean_height(position: Vector3) -> Variant:
+	if ocean_surface == null or not is_instance_valid(ocean_surface):
+		ocean_surface = get_node_or_null(ocean_surface_path)
+	if ocean_surface == null:
+		return null
+	if not ocean_surface.has_method("is_height_sampling_ready") or not ocean_surface.has_method("get_wave_height"):
+		return null
+	if not bool(ocean_surface.call("is_height_sampling_ready")):
+		return null
+	return ocean_surface.call("get_wave_height", position)

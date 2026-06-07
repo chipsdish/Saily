@@ -2,6 +2,7 @@ extends Node3D
 
 const WindSystemScript := preload("res://scripts/environment/WindSystem.gd")
 const WaterSystemScript := preload("res://scripts/environment/WaterSystem.gd")
+const OceanFFTSurfaceScript := preload("res://scripts/environment/OceanFFTSurface.gd")
 const ILCABoatScript := preload("res://scripts/boat/ILCABoat.gd")
 const BoatControlsScript := preload("res://scripts/boat/BoatControls.gd")
 const HydroHullScript := preload("res://scripts/boat/HydroHull.gd")
@@ -52,7 +53,6 @@ func _ready() -> void:
 	water.name = "WaterSystem"
 	add_child(water)
 
-	_create_water_visual()
 	_create_reference_marks()
 
 	var boat: ILCABoat = _create_boat()
@@ -61,6 +61,7 @@ func _ready() -> void:
 	boat.wind_system_path = NodePath("../WindSystem")
 	boat.water_system_path = NodePath("../WaterSystem")
 	add_child(boat)
+	_create_water_visual(water, wind, boat)
 
 	var hud := DebugHUDScript.new() as DebugHUD
 	hud.name = "DebugHUD"
@@ -102,15 +103,19 @@ func _create_environment() -> void:
 	add_child(world_environment)
 
 
-func _create_water_visual() -> void:
-	var water_mesh := MeshInstance3D.new()
-	water_mesh.name = "WaterPlane"
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(420.0, 420.0)
-	water_mesh.mesh = plane
-	water_mesh.material_override = _make_material(Color(0.06, 0.34, 0.55, 0.72), 0.45, 0.0, true)
-	water_mesh.position = Vector3(0.0, -0.035, 0.0)
-	add_child(water_mesh)
+func _create_water_visual(water: WaterSystem, wind: WindSystem, boat: Node3D) -> void:
+	var ocean = OceanFFTSurfaceScript.new()
+	ocean.name = "OceanFFTSurface"
+	ocean.sea_level = water.water_level
+	ocean.fft_resolution = 128
+	ocean.horizontal_dimension = 384
+	ocean.lod_level = 4
+	ocean.quad_size = 2048.0
+	ocean.mesh_vertex_resolution = 128
+	add_child(ocean)
+	ocean.follow_target_path = ocean.get_path_to(boat)
+	ocean.wind_system_path = ocean.get_path_to(wind)
+	water.ocean_surface_path = water.get_path_to(ocean)
 
 
 func _create_reference_marks() -> void:
@@ -605,6 +610,7 @@ func _create_player_camera(boat: Node3D) -> void:
 	camera.name = "Camera3D"
 	camera.fov = 78.0
 	camera.near = 0.03
+	camera.far = 1200.0
 	camera.position = Vector3(0.0, ILCADimensionsScript.PLAYER_CAMERA_LOCAL_Y_M, 0.0)
 	seat.add_child(camera)
 

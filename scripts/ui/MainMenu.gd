@@ -4,12 +4,22 @@ extends Node3D
 const FREE_SAIL_SCENE := "res://scenes/main.tscn"
 const BoatFactoryScript := preload("res://scripts/Main.gd")
 const ILCADimensionsScript := preload("res://scripts/boat/ILCADimensions.gd")
+const WaterSystemScript := preload("res://scripts/environment/WaterSystem.gd")
+const OceanFFTSurfaceScript := preload("res://scripts/environment/OceanFFTSurface.gd")
 
 var menu_font: SystemFont
 var main_menu_panel: Control
 var placeholder_panel: Control
 var placeholder_title: Label
 var placeholder_message: Label
+var menu_water_system: WaterSystem
+var menu_ocean_surface
+var menu_boat: Node3D
+var menu_boat_base_position := Vector3.ZERO
+var menu_boat_base_yaw_degrees := 40.0
+var menu_boat_float_offset := 0.48
+var menu_boat_tilt_strength := 0.3
+var menu_boat_max_tilt_degrees := 5.0
 
 
 func _ready() -> void:
@@ -21,6 +31,10 @@ func _ready() -> void:
 	_create_ocean()
 	_create_background_boat()
 	_create_ui()
+
+
+func _process(delta: float) -> void:
+	_update_menu_boat_float(delta)
 
 
 func _create_environment() -> void:
@@ -45,53 +59,28 @@ func _create_environment() -> void:
 	camera.name = "MenuCamera"
 	camera.current = true
 	camera.fov = 54.0
+	camera.far = 1200.0
 	camera.position = Vector3(0.0, 1.0, 5.0)
 	camera.rotation_degrees = Vector3(-6.5, 0.0, 0.0)
 	add_child(camera)
 
 
 func _create_ocean() -> void:
-	var water := MeshInstance3D.new()
-	water.name = "MenuOcean"
-	var mesh := PlaneMesh.new()
-	mesh.size = Vector2(340.0, 340.0)
-	mesh.subdivide_width = 180
-	mesh.subdivide_depth = 180
-	water.mesh = mesh
-	water.position = Vector3(0.0, -0.24, -36.0)
-	water.material_override = _make_ocean_material()
-	add_child(water)
+	menu_water_system = WaterSystemScript.new() as WaterSystem
+	menu_water_system.name = "MenuWaterSystem"
+	menu_water_system.water_level = -0.24
+	add_child(menu_water_system)
 
-
-func _make_ocean_material() -> ShaderMaterial:
-	var shader := Shader.new()
-	shader.code = """
-shader_type spatial;
-render_mode cull_disabled, specular_schlick_ggx;
-
-uniform vec3 deep_color : source_color = vec3(0.02, 0.23, 0.38);
-uniform vec3 face_color : source_color = vec3(0.08, 0.47, 0.68);
-uniform vec3 foam_color : source_color = vec3(0.78, 0.93, 0.96);
-
-void vertex() {
-	float wave_a = sin(VERTEX.x * 0.075 + TIME * 0.85);
-	float wave_b = sin((VERTEX.z * 0.12 + VERTEX.x * 0.035) + TIME * 1.25);
-	float wave_c = sin((VERTEX.z * -0.055 + VERTEX.x * 0.11) + TIME * 0.62);
-	VERTEX.y += wave_a * 0.18 + wave_b * 0.09 + wave_c * 0.055;
-}
-
-void fragment() {
-	float crest = clamp((NORMAL.y - 0.72) * 2.4, 0.0, 1.0);
-	vec3 water_color = mix(deep_color, face_color, crest);
-	float foam = smoothstep(0.86, 1.0, crest);
-	ALBEDO = mix(water_color, foam_color, foam * 0.16);
-	ROUGHNESS = 0.17;
-	SPECULAR = 0.84;
-}
-"""
-	var material := ShaderMaterial.new()
-	material.shader = shader
-	return material
+	menu_ocean_surface = OceanFFTSurfaceScript.new()
+	menu_ocean_surface.name = "MenuOceanFFT"
+	menu_ocean_surface.sea_level = menu_water_system.water_level
+	menu_ocean_surface.fft_resolution = 128
+	menu_ocean_surface.horizontal_dimension = 384
+	menu_ocean_surface.lod_level = 4
+	menu_ocean_surface.quad_size = 2048.0
+	menu_ocean_surface.mesh_vertex_resolution = 128
+	add_child(menu_ocean_surface)
+	menu_water_system.ocean_surface_path = menu_water_system.get_path_to(menu_ocean_surface)
 
 
 func _create_background_boat() -> void:
@@ -101,6 +90,11 @@ func _create_background_boat() -> void:
 	boat.rotation_degrees = Vector3(0.0, 40.0, 0.0)
 	boat.scale = Vector3.ONE
 	add_child(boat)
+	menu_boat = boat
+	menu_boat_base_position = boat.position
+	menu_boat_base_yaw_degrees = boat.rotation_degrees.y
+	if menu_ocean_surface != null:
+		menu_ocean_surface.follow_target_path = menu_ocean_surface.get_path_to(boat)
 
 	var boat_factory := BoatFactoryScript.new()
 	boat_factory._create_hull(boat)
@@ -111,6 +105,29 @@ func _create_background_boat() -> void:
 	_pose_menu_sail(boat)
 	_style_menu_underwater_appendages(boat)
 	_pose_menu_tiller_extension(boat)
+
+
+func _update_menu_boat_float(delta: float) -> void:
+	if menu_boat == null or menu_water_system == null:
+		return
+
+	var sample_position: Vector3 = menu_boat.global_position
+	var water_height: float = menu_water_system.get_water_height(sample_position)
+	var target_position: Vector3 = menu_boat.position
+	target_position.x = menu_boat_base_position.x
+	target_position.z = menu_boat_base_position.z
+	target_position.y = water_height + menu_boat_float_offset
+	menu_boat.position = menu_boat.position.lerp(target_position, clampf(delta * 4.0, 0.0, 1.0))
+
+	var port_height: float = menu_water_system.get_water_height(sample_position + Vector3(-1.2, 0.0, 0.0))
+	var starboard_height: float = menu_water_system.get_water_height(sample_position + Vector3(1.2, 0.0, 0.0))
+	var bow_height: float = menu_water_system.get_water_height(sample_position + Vector3(0.0, 0.0, -1.2))
+	var stern_height: float = menu_water_system.get_water_height(sample_position + Vector3(0.0, 0.0, 1.2))
+	var target_roll: float = clampf((port_height - starboard_height) * menu_boat_tilt_strength, -deg_to_rad(menu_boat_max_tilt_degrees), deg_to_rad(menu_boat_max_tilt_degrees))
+	var target_pitch: float = clampf((stern_height - bow_height) * menu_boat_tilt_strength, -deg_to_rad(menu_boat_max_tilt_degrees), deg_to_rad(menu_boat_max_tilt_degrees))
+	menu_boat.rotation.x = lerpf(menu_boat.rotation.x, target_pitch, clampf(delta * 3.2, 0.0, 1.0))
+	menu_boat.rotation.z = lerpf(menu_boat.rotation.z, target_roll, clampf(delta * 3.2, 0.0, 1.0))
+	menu_boat.rotation.y = deg_to_rad(menu_boat_base_yaw_degrees)
 
 
 func _create_ui() -> void:
